@@ -1,26 +1,58 @@
 Table table; //this is my spreadhseet
 
+ArrayList<Footstep> footsteps = new ArrayList<Footstep>(); //one footstep object per day
+int[] monthTotal = new int[5]; //all the steps in each month added up
+int[] monthDays = new int[5]; //hoow many days of data each month has
+String[] shortNames = {"Aug", "Sep", "Oct", "Nov", "Dec"};
+int[] daysInMonth  = {31, 30, 31, 30, 31};
+int[] firstWeekday = {5, 1, 3, 6, 1};
+int[] pageX = {40, 430, 820, 40, 430};
+int[] pageY = {80, 80, 80, 450, 450};
+int cellW = 44;
+int cellH = 44;
+
 void setup() {
-  size(1000, 600);
+  fullScreen();
   pixelDensity(1);
   table = loadTable("steps.csv", "header");
   println("Rows loaded: " + table.getRowCount());
-
-  //Test case
-  Footstep test = new Footstep(100, 100, "24-Aug-2026", 4500, 2.0, 45);
-  println("footprints: " + test.count);
-  println("size: " + test.footSize);
-  println("brightness: " + test.shade);
+  for (int day = 0; day < table.getRowCount(); day++) {
+    TableRow r = table.getRow(day);
+    String date = r.getString("date");                        // e.g. "24-Aug-2026"
+    int steps = int(r.getString("steps").replace(",", ""));   // remove commas like "2,579"
+    float distance = r.getFloat("distance");
+    float active = r.getFloat("active");
+    int dayOfMonth = int(date.substring(0, 2));
+    int m = findMonth(date.substring(3, 6));
+    int square = firstWeekday[m] + dayOfMonth - 1;
+    int col = square % 7;
+    int row = square / 7;
+    float x = pageX[m] + 16 + col * cellW + cellW/2;
+    float y = pageY[m] + 76 + row * cellH + cellH/2;
+    footsteps.add(new Footstep(x, y, date, steps, distance, active));
+    monthTotal[m] = monthTotal[m] + steps;
+    monthDays[m] = monthDays[m] + 1;
+  }
+  println("Days made: " + footsteps.size());   // should say 100
 }
 
 void draw() {
   background(22, 24, 38);
-  Footstep quiet  = new Footstep(400, 400, "quiet",  1000,  1.0, 10);
-  Footstep normal = new Footstep(600, 400, "normal", 7000,  4.0, 90);
-  Footstep busy   = new Footstep(800, 400, "busy",   16000, 8.0, 200);
-  quiet.display();
-  normal.display();
-  busy.display();
+  float zoom = min(width / 1200.0, height / 820.0);
+  translate((width - 1200 * zoom) / 2, (height - 820 *zoom) / 2);
+  scale(zoom);
+  for (Footstep f : footsteps) {
+    f.display();
+  }
+}
+
+int findMonth(String name) {
+  for (int i = 0; i < 5; i++) {
+    if (shortNames[i].equals(name)) {
+      return i;
+    }
+  }
+  return 0;
 }
 
 class Footstep {
