@@ -1,7 +1,3 @@
-// Dear Data 100 - my walking for 100 days (24 Aug - 1 Dec 2026)
-// every day is a footstep object and it gets drawn on its date in the calendar
-// steps = how many footprints + the colour, distance = how big, active time = how bright
-
 Table table; //this is my spreadsheet
 ArrayList<Footstep> footsteps = new ArrayList<Footstep>(); //one footstep object per day
 int[] monthTotal = new int[5]; //all the steps in each month added up
